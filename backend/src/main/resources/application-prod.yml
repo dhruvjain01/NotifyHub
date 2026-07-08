@@ -1,0 +1,19 @@
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+
+logging:
+  level:
+    com.notifyhub: INFO
+    org.hibernate: WARN
+
+management:
+  endpoint:
+    health:
+      show-details: when-authorized
+
+server:
+  error:
+    include-stacktrace: never

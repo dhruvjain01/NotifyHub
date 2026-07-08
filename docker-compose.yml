@@ -1,0 +1,61 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: notifyhub-db
+    environment:
+      POSTGRES_DB: notifyhub
+      POSTGRES_USER: ${DATABASE_USERNAME:-postgres}
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:-postgres}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DATABASE_USERNAME:-postgres} -d notifyhub"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  app:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: notifyhub-app
+    env_file:
+      - ./backend/.env
+    ports:
+      - "${SERVER_PORT:-8080}:8080"
+    environment:
+      DATABASE_URL: jdbc:postgresql://postgres:5432/notifyhub
+      DATABASE_USERNAME: ${DATABASE_USERNAME:-postgres}
+      DATABASE_PASSWORD: ${DATABASE_PASSWORD:-postgres}
+      JWT_SECRET: ${JWT_SECRET:-default-dev-secret-change-in-production-must-be-at-least-256-bits}
+      JWT_ACCESS_EXPIRATION: ${JWT_ACCESS_EXPIRATION:-1800000}
+      JWT_REFRESH_EXPIRATION: ${JWT_REFRESH_EXPIRATION:-604800000}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-noreply@notifyhub.local}
+      BREVO_API_KEY: ${BREVO_API_KEY:-}
+      BREVO_FROM: ${BREVO_FROM:-noreply@notifyhub.local}
+      PROVIDER_DEFAULT: ${PROVIDER_DEFAULT:-smtp}
+      SERVER_PORT: 8080
+      SCHEDULER_POLL_INTERVAL: ${SCHEDULER_POLL_INTERVAL:-15000}
+      SCHEDULER_RETRY_INTERVAL: ${SCHEDULER_RETRY_INTERVAL:-15000}
+      SCHEDULER_CLEANUP_INTERVAL: ${SCHEDULER_CLEANUP_INTERVAL:-3600000}
+      RETRY_MAX_ATTEMPTS: ${RETRY_MAX_ATTEMPTS:-3}
+      RETRY_BASE_DELAY: ${RETRY_BASE_DELAY:-60}
+      RETRY_BACKOFF_MULTIPLIER: ${RETRY_BACKOFF_MULTIPLIER:-2.0}
+      RATE_LIMIT_APP: ${RATE_LIMIT_APP:-1000}
+      RATE_LIMIT_RECIPIENT: ${RATE_LIMIT_RECIPIENT:-10}
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-dev}
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  postgres_data:

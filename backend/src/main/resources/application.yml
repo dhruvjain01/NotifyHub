@@ -1,0 +1,94 @@
+spring:
+  application:
+    name: notifyhub
+
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/notifyhub}
+    username: ${DATABASE_USERNAME:postgres}
+    password: ${DATABASE_PASSWORD:postgres}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    open-in-view: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+
+  flyway:
+    baseline-on-migrate: true
+    baseline-version: "0"
+
+  mail:
+    host: ${SMTP_HOST:localhost}
+    port: ${SMTP_PORT:587}
+    username: ${SMTP_USERNAME:}
+    password: ${SMTP_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
+  jackson:
+    default-property-inclusion: non_null
+    serialization:
+      write-dates-as-timestamps: false
+
+server:
+  port: ${SERVER_PORT:8080}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: when-authorized
+
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    tagsSorter: alpha
+    operationsSorter: alpha
+
+# NotifyHub custom properties
+notifyhub:
+  thread-pool:
+    core-size: ${THREAD_POOL_CORE_SIZE:10}
+    max-size: ${THREAD_POOL_MAX_SIZE:20}
+    queue-capacity: ${THREAD_POOL_QUEUE_CAPACITY:100}
+  jwt:
+    secret: ${JWT_SECRET:default-dev-secret-change-in-production-must-be-at-least-256-bits}
+    access-expiration: ${JWT_ACCESS_EXPIRATION:1800000}
+    refresh-expiration: ${JWT_REFRESH_EXPIRATION:604800000}
+  provider:
+    default-provider: ${PROVIDER_DEFAULT:brevo}
+    smtp:
+      host: ${SMTP_HOST:localhost}
+      port: ${SMTP_PORT:587}
+      username: ${SMTP_USERNAME:}
+      password: ${SMTP_PASSWORD:}
+      from: ${SMTP_FROM:}
+    brevo:
+      api-key: ${BREVO_API_KEY:}
+      from: ${BREVO_FROM:}
+    health:
+      window-duration-seconds: ${PROVIDER_HEALTH_WINDOW:300}
+      threshold: ${PROVIDER_HEALTH_THRESHOLD:0.80}
+      minimum-attempts: ${PROVIDER_HEALTH_MIN_ATTEMPTS:5}
+  scheduler:
+    scheduled-poll-interval: ${SCHEDULER_POLL_INTERVAL:15000}
+    retry-poll-interval: ${SCHEDULER_RETRY_INTERVAL:15000}
+    cleanup-interval: ${SCHEDULER_CLEANUP_INTERVAL:3600000}
+  retry:
+    max-attempts: ${RETRY_MAX_ATTEMPTS:3}
+    base-delay: ${RETRY_BASE_DELAY:60}
+    backoff-multiplier: ${RETRY_BACKOFF_MULTIPLIER:2.0}
+  rate-limit:
+    app-limit-per-hour: ${RATE_LIMIT_APP:1000}
+    recipient-limit-per-hour: ${RATE_LIMIT_RECIPIENT:10}

@@ -1,0 +1,5 @@
+notifyhub:
+  thread-pool:
+    core-size: 4
+    max-size: 8
+    queue-capacity: 20

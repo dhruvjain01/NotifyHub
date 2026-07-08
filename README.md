@@ -114,8 +114,6 @@ The admin dashboard gives you visibility and control:
 | Providers | SMTP · Brevo (extensible) |
 | Deployment | Docker · GitHub Actions CI |
 
-API docs at `http://localhost:8080/swagger-ui.html`
-
 ---
 
 ## License
